@@ -1,0 +1,110 @@
+{
+  "fpr_limit": 0.125,
+  "baseline_parameters": {
+    "model__C": 0.1,
+    "model__class_weight": null
+  },
+  "baseline_cv_average_precision": 0.7843862070991922,
+  "selection": {
+    "static": {
+      "depth": 6,
+      "cv_average_precision": 0.7808710197264458
+    },
+    "llm_catboost": {
+      "depth": 6,
+      "cv_average_precision": 0.9567567867607929
+    }
+  },
+  "models": {
+    "baseline": {
+      "threshold": 0.7341440287224824,
+      "validation": {
+        "recall": 0.3181818181818182,
+        "precision": 0.9333333333333333,
+        "fpr": 0.0625,
+        "average_precision": 0.8134405919971303,
+        "tn": 15,
+        "fp": 1,
+        "fn": 30,
+        "tp": 14
+      },
+      "test": {
+        "recall": 0.21621621621621623,
+        "precision": 0.7272727272727273,
+        "fpr": 0.13043478260869565,
+        "average_precision": 0.7494233335766338,
+        "tn": 20,
+        "fp": 3,
+        "fn": 29,
+        "tp": 8
+      }
+    },
+    "static": {
+      "threshold": 0.9408360080918683,
+      "validation": {
+        "recall": 0.06818181818181818,
+        "precision": 0.6,
+        "fpr": 0.125,
+        "average_precision": 0.7001554506099961,
+        "tn": 14,
+        "fp": 2,
+        "fn": 41,
+        "tp": 3
+      },
+      "test": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "fpr": 0.0,
+        "average_precision": 0.723939003939004,
+        "tn": 23,
+        "fp": 0,
+        "fn": 37,
+        "tp": 0
+      }
+    },
+    "llm_catboost": {
+      "threshold": 0.9021917689779924,
+      "validation": {
+        "recall": 0.75,
+        "precision": 0.9428571428571428,
+        "fpr": 0.125,
+        "average_precision": 0.92222187723863,
+        "tn": 14,
+        "fp": 2,
+        "fn": 11,
+        "tp": 33
+      },
+      "test": {
+        "recall": 0.8648648648648649,
+        "precision": 0.8648648648648649,
+        "fpr": 0.21739130434782608,
+        "average_precision": 0.926350730855787,
+        "tn": 18,
+        "fp": 5,
+        "fn": 5,
+        "tp": 32
+      }
+    }
+  },
+  "always_breaking": {
+    "test": {
+      "recall": 1.0,
+      "precision": 0.6166666666666667,
+      "fpr": 1.0,
+      "average_precision": 0.6166666666666667,
+      "tn": 0,
+      "fp": 23,
+      "fn": 0,
+      "tp": 37
+    }
+  },
+  "feature_importance": {
+    "lines_added": 0.0,
+    "lines_deleted": 0.0,
+    "diff_chars": 21.126231758348936,
+    "change_kind": 21.635726198300755,
+    "consumer_usage": 43.010411602338145,
+    "possible_conflict": 13.93728466239902,
+    "context_sufficient": 0.29034577861312644
+  }
+}
