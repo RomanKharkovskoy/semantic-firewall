@@ -37,11 +37,24 @@ CHOICES = {
 }
 
 
-def make_message(row):
+def make_message_from_content(diff, provider_old, provider_new, consumer_code):
     parts = [PROMPT]
-    for col in ("diff_path", "provider_old_path", "provider_new_path", "consumer_code_path"):
-        parts.append(f"{col}:\n{(ROOT / row[col]).read_text(encoding='utf-8')}")
+    for col, content in zip(
+        ("diff_path", "provider_old_path", "provider_new_path", "consumer_code_path"),
+        (diff, provider_old, provider_new, consumer_code),
+        strict=True,
+    ):
+        parts.append(f"{col}:\n{content}")
     return "\n\n".join(parts)
+
+
+def make_message(row):
+    return make_message_from_content(
+        *(
+            (ROOT / row[col]).read_text(encoding="utf-8")
+            for col in ("diff_path", "provider_old_path", "provider_new_path", "consumer_code_path")
+        )
+    )
 
 
 def load_cache(path):
@@ -78,6 +91,11 @@ def extract(row, key, cached):
     signature = hashlib.sha256((MODEL + message).encode()).hexdigest()
     if cached and cached.get("signature") == signature:
         return cached
+    record = extract_message(message, key)
+    return {"pair_id": row["pair_id"], "signature": signature, **record}
+
+
+def extract_message(message, key):
     payload = {
         "model": MODEL,
         "messages": [{"role": "user", "content": message}],
@@ -101,13 +119,14 @@ def extract(row, key, cached):
             content = json.loads(result["choices"][0]["message"]["content"])
             if (
                 not FIELDS.issubset(content)
-                or any(content[k] not in choices for k, choices in CHOICES.items())
+                or any(
+                    not isinstance(content[k], str) or content[k] not in choices
+                    for k, choices in CHOICES.items()
+                )
                 or not isinstance(content["explanation"], str)
             ):
                 raise ValueError("invalid feature schema")
             record = {
-                "pair_id": row["pair_id"],
-                "signature": signature,
                 "model": result.get("model", MODEL),
                 "provider": result.get("provider"),
                 "features": {k: content[k] for k in sorted(FIELDS)},
@@ -116,7 +135,7 @@ def extract(row, key, cached):
             return record
         except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
             if attempt == 3:
-                raise RuntimeError(f"{row['pair_id']}: {type(exc).__name__}: {exc}") from exc
+                raise RuntimeError(f"LLM request failed: {type(exc).__name__}") from exc
             time.sleep(2**attempt)
 
 
